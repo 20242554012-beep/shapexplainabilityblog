@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A beginner-friendly Data Science blog explaining SHAP (SHapley Additive Explanations), with theory, visualizations and a complete Python example.">
+<title>Understanding SHAP | Explainable AI</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#17223b;--text:#edf2ff;--muted:#aab6d3;--line:#293653;--accent:#7c9cff;--accent2:#45d6bd;--warm:#ffbf69;--red:#ff7e8b;--shadow:0 18px 50px #0005;--max:1160px}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 80% 0%,#1a2850 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.72 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#a9bdff;text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;background:#0b1020eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:var(--max);margin:auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:800;letter-spacing:.2px}.brand span{color:var(--accent2)}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}.navlinks a{color:var(--muted)}
+.menu{display:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:7px 11px;border-radius:9px}
+main{max-width:var(--max);margin:auto;padding:38px 22px 80px}
+.hero{padding:58px 0 42px;display:grid;grid-template-columns:1.25fr .75fr;gap:35px;align-items:center}
+.eyebrow{color:var(--accent2);font-weight:750;text-transform:uppercase;letter-spacing:2px;font-size:.78rem}
+h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1.04;letter-spacing:-2px;margin:14px 0 20px}
+h1 span{background:linear-gradient(90deg,#a6baff,#52e0c4);background-clip:text;color:transparent}
+.lead{font-size:1.16rem;color:var(--muted);max-width:720px}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:#cbd6f4;font-size:.82rem;background:#ffffff08}
+.hero-card,.card,.callout{background:linear-gradient(145deg,#172440,#11192d);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.hero-card{padding:22px}.hero-card h3{margin-top:0}
+.hero-card p{color:var(--muted);margin-bottom:0}
+.contribution{display:flex;align-items:center;gap:10px;margin:15px 0}.bar{height:13px;border-radius:20px;background:#293653;flex:1;overflow:hidden}.bar i{display:block;height:100%;border-radius:20px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:start}
+aside{position:sticky;top:78px;max-height:calc(100vh - 95px);overflow:auto;padding:18px;background:#10182a;border:1px solid var(--line);border-radius:16px}
+aside h3{font-size:.9rem;margin:0 0 10px;color:var(--accent2)}
+aside a{display:block;color:var(--muted);padding:5px 0;font-size:.88rem}
+article section{scroll-margin-top:85px;margin-bottom:28px}
+.card{padding:26px;margin-bottom:22px}
+h2{font-size:1.8rem;line-height:1.2;margin:0 0 15px;letter-spacing:-.5px}
+h3{font-size:1.2rem;margin:22px 0 9px}
+p{margin:10px 0;color:#d7def1}li{color:#d7def1;margin:6px 0}
+.muted{color:var(--muted)}.small{font-size:.9rem;color:var(--muted)}
+.callout{padding:16px 18px;border-left:4px solid var(--accent2);margin:18px 0;background:#14213a}
+.callout strong{color:#a8f3e4}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mini{background:var(--panel2);border:1px solid var(--line);padding:17px;border-radius:14px}
+.mini h3{margin:0 0 6px;font-size:1rem}.mini p{font-size:.92rem;margin:0;color:var(--muted)}
+.diagram{background:#0c1426;border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0;overflow:hidden}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.node{padding:13px 15px;border-radius:11px;background:#1c2a48;border:1px solid #42577f;text-align:center;min-width:125px;font-weight:650}
+.arrow{color:var(--accent2);font-size:1.5rem}
+.chart{display:flex;flex-direction:column;gap:13px;margin-top:16px}
+.chartrow{display:grid;grid-template-columns:145px 1fr 52px;gap:12px;align-items:center;font-size:.9rem}
+.track{height:17px;background:#25324d;border-radius:20px;position:relative;overflow:hidden}
+.fill{height:100%;border-radius:20px}.positive{background:linear-gradient(90deg,#27b99d,#74e0c7)}.negative{background:linear-gradient(90deg,#ff9b86,#ef657b)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c5d3ff}
+pre{background:#080e1b;border:1px solid #273653;border-radius:13px;padding:18px;overflow:auto;line-height:1.55;font-size:.87rem;color:#dce6ff;white-space:pre}
+pre code{color:inherit}
+.copy{float:right;border:1px solid var(--line);background:#1b2944;color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.94rem}th,td{border:1px solid var(--line);padding:11px;text-align:left}th{background:#1b2944}td{color:#d7def1}
+details{background:#111b30;border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:#dce5ff}
+footer{border-top:1px solid var(--line);padding:28px 20px;text-align:center;color:var(--muted)}
+button:focus,a:focus{outline:2px solid var(--accent2);outline-offset:3px}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}aside{position:relative;top:auto;max-height:none}.grid3{grid-template-columns:1fr}.navlinks{display:none}.menu{display:block}.navlinks.open{display:flex;position:absolute;top:58px;left:0;right:0;padding:16px 22px;background:#0b1020;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){main{padding:20px 14px 55px}.hero{padding:36px 0 28px}.card{padding:19px}.grid2{grid-template-columns:1fr}.chartrow{grid-template-columns:105px 1fr 42px;font-size:.8rem}h2{font-size:1.55rem}.flow{flex-direction:column}.arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<header>
+ <nav class="nav">
+  <div class="brand">Data<span>Lens</span> / SHAP</div>
+  <button class="menu" id="menuBtn" aria-label="Toggle navigation">Menu ☰</button>
+  <div class="navlinks" id="navLinks">
+   <a href="#intro">Introduction</a><a href="#concept">How it works</a><a href="#types">Types</a><a href="#python">Python code</a><a href="#references">References</a>
+  </div>
+ </nav>
+</header>
+<main>
+ <section class="hero">
+  <div>
+   <div class="eyebrow">Explainable Artificial Intelligence · Data Science</div>
+   <h1>Make machine learning <span>understandable.</span></h1>
+   <p class="lead">A practical, beginner-friendly guide to SHAP (SHapley Additive exPlanations)—a framework for explaining why a machine-learning model makes a particular prediction.</p>
+   <div class="pills"><span class="pill">TY B.Sc. Data Science</span><span class="pill">Theory + Python</span><span class="pill">Beginner friendly</span><span class="pill">Portfolio project</span></div>
+  </div>
+  <div class="hero-card">
+   <h3>One prediction, explained</h3>
+   <p class="small">Illustrative contribution values for a model prediction.</p>
+   <div class="contribution"><span>Base value</span><div class="bar"><i style="width:50%;background:#8299ff"></i></div><b>0.40</b></div>
+   <div class="contribution"><span>Feature A</span><div class="bar"><i style="width:68%;background:#45d6bd"></i></div><b>+0.18</b></div>
+   <div class="contribution"><span>Feature B</span><div class="bar"><i style="width:40%;background:#ff8d8d"></i></div><b>−0.10</b></div>
+   <div class="contribution"><span>Feature C</span><div class="bar"><i style="width:32%;background:#45d6bd"></i></div><b>+0.07</b></div>
+   <p class="small">The base value plus feature contributions gives the explained model output (on the chosen output scale).</p>
+  </div>
+ </section>
+ <div class="layout">
+  <aside>
+   <h3>TABLE OF CONTENTS</h3>
+   <a href="#intro">1. Introduction & definition</a>
+   <a href="#objectives">2. Objectives & importance</a>
+   <a href="#concept">3. Detailed explanation</a>
+   <a href="#types">4. Types & workflow</a>
+   <a href="#applications">5. Applications</a>
+   <a href="#proscons">6. Advantages & limitations</a>
+   <a href="#python">7. Python implementation</a>
+   <a href="#explain">8. Code explanation</a>
+   <a href="#output">9. Sample input & output</a>
+   <a href="#conclusion">10. Conclusion</a>
+   <a href="#references">References</a>
+  </aside>
+  <article>
+   <section id="intro" class="card">
+    <div class="eyebrow">01 · Foundations</div><h2>Introduction and definition</h2>
+    <p>Machine-learning models can make accurate predictions while remaining difficult to interpret. A model may estimate that a customer is likely to leave a service, that a transaction is suspicious, or that a patient belongs to a risk category. In many settings, users need more than the prediction: they need to understand which input features influenced it.</p>
+    <p><strong>SHAP</strong> stands for <em>SHapley Additive exPlanations</em>. It is a unified framework for interpreting model predictions using ideas from cooperative game theory. SHAP assigns each feature an importance value for a particular prediction, indicating how much that feature moves the prediction away from a baseline value.</p>
+    <div class="callout"><strong>Simple definition:</strong> SHAP explains a prediction by fairly distributing the difference between a baseline prediction and the model's prediction among the input features.</div>
+    <p>SHAP values can be positive or negative. A positive value pushes the model output higher relative to the baseline; a negative value pushes it lower. The meaning of “higher” depends on the model output being explained—for example, a probability, a raw score, or a regression value.</p>
+   </section>
+   <section id="objectives" class="card">
+    <div class="eyebrow">02 · Learning goals</div><h2>Objectives and importance</h2>
+    <div class="grid2">
+     <div class="mini"><h3>Interpret predictions</h3><p>Understand which features contribute to an individual model output.</p></div>
+     <div class="mini"><h3>Build trust carefully</h3><p>Provide evidence that helps people question, validate and communicate model behaviour.</p></div>
+     <div class="mini"><h3>Debug models</h3><p>Detect unexpected feature dependencies, leakage clues or suspicious patterns.</p></div>
+     <div class="mini"><h3>Compare behaviour</h3><p>Study feature influence across many observations, not only one prediction.</p></div>
+    </div>
+    <h3>Why is explainability important?</h3>
+    <ul><li><strong>Transparency:</strong> gives a structured account of factors influencing a prediction.</li><li><strong>Accountability:</strong> supports model review and documentation.</li><li><strong>Model improvement:</strong> can reveal data issues and surprising model behaviour.</li><li><strong>Communication:</strong> helps data scientists explain outputs to non-technical stakeholders.</li></ul>
+    <p class="small">Important: an explanation describes the model's behaviour. It does not prove that the model is correct, fair, causal, or appropriate for a decision.</p>
+   </section>
+   <section id="concept" class="card">
+    <div class="eyebrow">03 · Core concept</div><h2>Detailed explanation: Shapley values</h2>
+    <p>SHAP is based on the Shapley value from cooperative game theory. Imagine a group of players working together to earn a reward. The Shapley value allocates the total reward among players by considering each player's average marginal contribution across all possible coalitions.</p>
+    <p>For model explanation, the “players” are input features and the “payout” is the model output being explained. A feature's SHAP value measures its average marginal contribution when it is added to different subsets of the other features, under the chosen feature-removal or masking assumptions.</p>
+    <div class="diagram">
+     <div class="flow"><div class="node">Baseline<br><small>Expected output</small></div><div class="arrow">+</div><div class="node">Feature contributions<br><small>SHAP values</small></div><div class="arrow">=</div><div class="node">Prediction<br><small>Model output</small></div></div>
+     <p class="small" style="text-align:center;margin-bottom:0">Additivity: baseline + sum of SHAP values = explained output (subject to the explainer's output scale and setup).</p>
+    </div>
+    <h3>Mathematical formula</h3>
+    <p>For feature <em>i</em>, its Shapley value is:</p>
+    <div class="callout" style="text-align:center"><strong>φᵢ = Σ [ |S|! (M−|S|−1)! / M! ] · [ f(S ∪ {i}) − f(S) ]</strong><br><span class="small">The sum is over subsets S that do not contain feature i; M is the total number of features.</span></div>
+    <ul><li><strong>M:</strong> total number of features.</li><li><strong>S:</strong> a subset of features excluding feature i.</li><li><strong>f(S):</strong> model output when only the features in S are considered, according to the explainer's background/masking definition.</li><li><strong>Marginal contribution:</strong> the change after adding feature i to S.</li><li><strong>Weight:</strong> gives the correct averaging weight to each subset size.</li></ul>
+    <h3>Small numerical illustration</h3>
+    <p>Suppose a binary classifier's baseline output is 0.40. For one record, SHAP contributions are +0.18, −0.10 and +0.07. The explained output is:</p>
+    <div class="callout"><strong>0.40 + 0.18 − 0.10 + 0.07 = 0.55</strong><br><span class="small">This example is illustrative. Whether 0.55 is a probability depends on the explainer's output scale.</span></div>
+    <h3>Visualizing contributions</h3>
+    <p class="small">Illustrative SHAP-like contribution chart. Green bars increase the output; coral bars decrease it.</p>
+    <div class="chart" role="img" aria-label="Illustrative feature contribution bar chart">
+     <div class="chartrow"><span>Annual income</span><div class="track"><div class="fill positive" style="width:78%"></div></div><b>+0.18</b></div>
+     <div class="chartrow"><span>Late payments</span><div class="track"><div class="fill negative" style="width:48%"></div></div><b>−0.10</b></div>
+     <div class="chartrow"><span>Account age</span><div class="track"><div class="fill positive" style="width:31%"></div></div><b>+0.07</b></div>
+    </div>
+   </section>
+   <section id="types" class="card">
+    <div class="eyebrow">04 · Explainers and process</div><h2>Types of SHAP explainers and working process</h2>
+    <p>SHAP offers different explainers for different model families and computational needs. Select an explainer based on the model, data and explanation objective.</p>
+    <div class="grid2">
+     <div class="mini"><h3>TreeExplainer</h3><p>Designed for tree-based models such as XGBoost, LightGBM, CatBoost and many scikit-learn tree models. Often efficient and exact for supported settings.</p></div>
+     <div class="mini"><h3>KernelExplainer</h3><p>Model-agnostic approach that can explain many prediction functions. It uses a weighted approximation and can be computationally expensive.</p></div>
+     <div class="mini"><h3>LinearExplainer</h3><p>Designed for linear models. Can account for assumptions about feature dependence and background data.</p></div>
+     <div class="mini"><h3>DeepExplainer</h3><p>Designed for certain deep-learning frameworks and architectures. Compatibility depends on model operations and framework versions.</p></div>
+     <div class="mini"><h3>PermutationExplainer</h3><p>Uses feature permutations to estimate attributions and can be applied broadly to prediction functions.</p></div>
+     <div class="mini"><h3>PartitionExplainer</h3><p>Uses a hierarchy over features to explain models, which can be useful when features have structured relationships.</p></div>
+    </div>
+    <h3>General working process</h3>
+    <div class="diagram">
+     <div class="flow"><div class="node">1. Train model</div><div class="arrow">→</div><div class="node">2. Choose background data</div><div class="arrow">→</div><div class="node">3. Select explainer</div></div>
+     <div class="flow" style="margin-top:12px"><div class="node">6. Interpret results</div><div class="arrow">←</div><div class="node">5. Visualize values</div><div class="arrow">←</div><div class="node">4. Calculate SHAP</div></div>
+    </div>
+    <ol><li>Prepare representative training/background data and a trained model.</li><li>Choose the output to explain (for example, a class probability or regression prediction).</li><li>Select a compatible SHAP explainer.</li><li>Calculate SHAP values for one or more observations.</li><li>Use plots such as waterfall, bar, beeswarm, dependence or force plots.</li><li>Interpret patterns in context and validate them with domain knowledge.</li></ol>
+   </section>
+   <section id="applications" class="card">
+    <div class="eyebrow">05 · In practice</div><h2>Real-world applications</h2>
+    <div class="grid2">
+     <div class="mini"><h3>Banking & finance</h3><p>Explain factors influencing credit-risk scores, loan predictions or fraud alerts. Explanations should be reviewed for regulatory and fairness requirements.</p></div>
+     <div class="mini"><h3>Healthcare research</h3><p>Explore which measured variables influence a model's risk estimate. SHAP is not a medical diagnosis or a substitute for clinical judgment.</p></div>
+     <div class="mini"><h3>E-commerce</h3><p>Understand factors behind demand forecasts, customer churn predictions and recommendation scores.</p></div>
+     <div class="mini"><h3>Manufacturing</h3><p>Identify sensor measurements that influence predictive-maintenance or defect-detection model outputs.</p></div>
+     <div class="mini"><h3>Cybersecurity</h3><p>Inspect which network or event features contribute to an anomaly or threat classifier's score.</p></div>
+     <div class="mini"><h3>Human resources</h3><p>Audit model behaviour in workforce analytics. SHAP alone cannot establish fairness or justify automated employment decisions.</p></div>
+    </div>
+   </section>
+   <section id="proscons" class="card">
+    <div class="eyebrow">06 · Critical evaluation</div><h2>Advantages and disadvantages</h2>
+    <div class="grid2">
+     <div><h3 style="color:#6fe1c4">Advantages</h3><ul><li>Provides local explanations for individual predictions.</li><li>Offers a consistent additive attribution framework.</li><li>Supports both local and global analysis through aggregation and plots.</li><li>Has explainers for several model families.</li><li>Can help identify unexpected model behaviour.</li></ul></div>
+     <div><h3 style="color:#ff9a9a">Limitations</h3><ul><li>Some explainers can be slow on large datasets.</li><li>Results depend on background data and feature-dependence assumptions.</li><li>Correlated features can make attribution interpretation difficult.</li><li>Feature contribution is not the same as causal effect.</li><li>Explanations can be misunderstood or over-trusted.</li></ul></div>
+    </div>
+    <div class="callout"><strong>Best practice:</strong> document the model, data, output scale, explainer, background dataset and assumptions. Treat SHAP as one diagnostic tool—not as proof of fairness, causality or model validity.</div>
+   </section>
+   <section id="python" class="card">
+    <div class="eyebrow">07 · Practical implementation</div><h2>Python implementation with SHAP</h2>
+    <p>This example builds a Random Forest classifier on the breast cancer diagnostic dataset included with scikit-learn. It then uses <code>shap.Explainer</code> to explain held-out observations and generates a global bar plot and a local waterfall plot.</p>
+    <p class="small">The dataset is used here as a teaching example. It is not intended for clinical use. Install the dependencies first:</p>
+    <pre><code>pip install numpy pandas scikit-learn matplotlib shap</code></pre>
+    <h3>Complete Python code</h3>
+    <button class="copy" data-copy="pythonCode">Copy code</button>
+    <pre id="pythonCode"><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import shap
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+
+# 1. Load the sample dataset
+dataset = load_breast_cancer()
+X = pd.DataFrame(dataset.data, columns=dataset.feature_names)
+y = pd.Series(dataset.target, name="target")
+
+# 2. Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42, stratify=y
+)
+
+# 3. Train a Random Forest classifier
+model = RandomForestClassifier(
+    n_estimators=200, random_state=42, class_weight="balanced"
+)
+model.fit(X_train, y_train)
+
+# 4. Evaluate the model on unseen test data
+predictions = model.predict(X_test)
+print("Accuracy:", round(accuracy_score(y_test, predictions), 4))
+print("\\nClassification report:")
+print(classification_report(y_test, predictions,
+                            target_names=dataset.target_names))
+
+# 5. Create a SHAP explainer using training data as background
+# For tree models, SHAP automatically selects an appropriate explainer.
+explainer = shap.Explainer(model, X_train)
+
+# 6. Explain a small sample of test observations
+X_explain = X_test.iloc[:50]
+shap_values = explainer(X_explain)
+
+# 7. Global explanation: average absolute SHAP values
+# For binary classification, select class index 1 explicitly.
+if len(shap_values.values.shape) == 3:
+    class_index = 1
+    shap.plots.bar(shap_values[:, :, class_index], show=False)
+else:
+    shap.plots.bar(shap_values, show=False)
+
+plt.title("Global feature importance (mean |SHAP value|)")
+plt.tight_layout()
+plt.savefig("shap_global_bar.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# 8. Local explanation for the first explained observation
+if len(shap_values.values.shape) == 3:
+    local_explanation = shap_values[0, :, 1]
+else:
+    local_explanation = shap_values[0]
+
+shap.plots.waterfall(local_explanation, show=False)
+plt.title("Local SHAP explanation - first test observation")
+plt.tight_layout()
+plt.savefig("shap_local_waterfall.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# 9. Print the model output and SHAP additivity check
+print("\\nPredicted class for first observation:",
+      model.predict(X_explain.iloc[[0]])[0])
+print("Model class probabilities:",
+      model.predict_proba(X_explain.iloc[[0]])[0])
+print("SHAP base value:", local_explanation.base_values)
+print("Sum of SHAP values:", np.sum(local_explanation.values))
+print("Base + SHAP sum:",
+      local_explanation.base_values + np.sum(local_explanation.values))</code></pre>
+    <div class="callout"><strong>Compatibility note:</strong> SHAP's output shape and plot behaviour can vary by SHAP version and model output. The code checks for a class dimension and selects class index 1 for the binary-classification explanation. If your installed version reports a different shape, inspect <code>shap_values.values.shape</code> and the explainer output before adapting the class selection.</div>
+   </section>
+   <section id="explain" class="card">
+    <div class="eyebrow">08 · Understand the code</div><h2>Line-by-line code explanation</h2>
+    <details open><summary>1. Import libraries</summary><p><code>numpy</code> supports numerical calculations, <code>pandas</code> structures the feature matrix, <code>matplotlib</code> displays and saves plots, and <code>shap</code> calculates explanations. Scikit-learn provides the dataset, model, splitting utilities and evaluation metrics.</p></details>
+    <details><summary>2. Load and organize the dataset</summary><p><code>load_breast_cancer()</code> returns a built-in labelled dataset. The feature values are converted to a DataFrame with readable column names. The target is stored as a Series.</p></details>
+    <details><summary>3. Split into train and test sets</summary><p><code>train_test_split</code> reserves 20% of observations for testing. <code>random_state=42</code> makes the split repeatable. <code>stratify=y</code> preserves the approximate class distribution in both subsets.</p></details>
+    <details><summary>4. Train and evaluate the model</summary><p>The Random Forest combines predictions from multiple decision trees. <code>fit()</code> learns from training data. Accuracy and the classification report summarize performance on held-out test data.</p></details>
+    <details><summary>5. Create the explainer</summary><p><code>shap.Explainer(model, X_train)</code> creates an explainer appropriate to the model when supported. The training features provide background information used by the explanation method.</p></details>
+    <details><summary>6. Calculate SHAP values</summary><p><code>explainer(X_explain)</code> returns an Explanation object containing attribution values, base values and feature data for the selected test records.</p></details>
+    <details><summary>7. Generate global importance</summary><p>The bar plot summarizes mean absolute SHAP values across the selected observations. Larger mean absolute values indicate larger average contribution magnitudes on the explained output scale; they do not indicate direction.</p></details>
+    <details><summary>8. Generate a local waterfall plot</summary><p>The waterfall plot shows how feature contributions move one observation's output from the base value to the final explained output. Positive and negative contributions move the output in opposite directions.</p></details>
+    <details><summary>9. Check additivity</summary><p>The final print statements display the model output, base value and sum of SHAP values. For an additive explanation, base value plus the SHAP contributions reconstructs the explained model output, within numerical tolerance and on the explainer's output scale.</p></details>
+   </section>
+   <section id="output" class="card">
+    <div class="eyebrow">09 · Expected results</div><h2>Sample input and output</h2>
+    <h3>Sample input</h3>
+    <p>The model receives a row containing 30 numeric measurements such as mean radius, mean texture, mean perimeter and mean area. A shortened illustrative view is shown below.</p>
+    <table><tr><th>Feature</th><th>Example value</th><th>Meaning</th></tr><tr><td>mean radius</td><td>17.99</td><td>Mean radius measurement</td></tr><tr><td>mean texture</td><td>10.38</td><td>Texture measurement</td></tr><tr><td>mean perimeter</td><td>122.80</td><td>Mean perimeter measurement</td></tr><tr><td>mean area</td><td>1001.0</td><td>Mean area measurement</td></tr></table>
+    <p class="small">These values are an illustrative row, not a promise that it will be the first record returned by the test split.</p>
+    <h3>Sample console output (illustrative)</h3>
+    <pre><code>Accuracy: 0.96
+
+Classification report:
+              precision    recall  f1-score   support
+malignant          0.95      0.93      0.94        42
+benign             0.96      0.97      0.97        72
+
+Predicted class for first observation: 1
+Model class probabilities: [0.03 0.97]
+SHAP base value: [illustrative baseline]
+Sum of SHAP values: [illustrative contribution sum]
+Base + SHAP sum: [explained model output]</code></pre>
+    <div class="callout"><strong>About the sample:</strong> metric values and SHAP numbers above are illustrative and can differ with package versions, train/test split, model settings and environment. Run the supplied script to obtain the actual output on your computer. The class labels are provided by the scikit-learn dataset.</div>
+    <h3>What the plots tell us</h3>
+    <ul><li><strong>Global bar plot:</strong> ranks features by average absolute contribution in the explained sample.</li><li><strong>Local waterfall plot:</strong> explains why the model produced the selected observation's output.</li></ul>
+   </section>
+   <section id="conclusion" class="card">
+    <div class="eyebrow">10 · Summary</div><h2>Conclusion</h2>
+    <p>SHAP is an important explainable-AI technique that applies Shapley values from cooperative game theory to model predictions. It provides a principled way to distribute the difference between a baseline output and a particular prediction among input features. Its explainers and visualizations support both local and global model analysis.</p>
+    <p>For Data Science students, SHAP is useful for learning how model interpretation complements model evaluation. A strong workflow combines suitable background data, a compatible explainer, careful interpretation and domain knowledge. SHAP explanations should be treated as model attributions—not causal effects or automatic proof of fairness.</p>
+    <div class="callout"><strong>Assignment takeaway:</strong> A prediction tells us what a model outputs; SHAP helps us investigate how the input features contributed to that output.</div>
+   </section>
+   <section id="references" class="card">
+    <div class="eyebrow">Further reading</div><h2>References</h2>
+    <ol>
+     <li>Lundberg, S. M., &amp; Lee, S.-I. (2017). <em>A Unified Approach to Interpreting Model Predictions.</em> Advances in Neural Information Processing Systems (NeurIPS). <a href="https://arxiv.org/abs/1705.07874" target="_blank" rel="noopener">arXiv:1705.07874</a>.</li>
+     <li>SHAP documentation. <a href="https://shap.readthedocs.io/" target="_blank" rel="noopener">https://shap.readthedocs.io/</a>.</li>
+     <li>SHAP GitHub repository. <a href="https://github.com/shap/shap" target="_blank" rel="noopener">https://github.com/shap/shap</a>.</li>
+     <li>scikit-learn documentation: Breast cancer Wisconsin dataset. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html" target="_blank" rel="noopener">Dataset reference</a>.</li>
+     <li>Molnar, C. <em>Interpretable Machine Learning.</em> <a href="https://christophm.github.io/interpretable-ml-book/" target="_blank" rel="noopener">Online book</a>.</li>
+    </ol>
+   </section>
+  </article>
+ </div>
+</main>
+<footer>DataLens · SHAP Explainable AI Blog · Educational project for TY B.Sc. Data Science</footer>
+<script>
+const menuBtn = document.getElementById('menuBtn');
+const navLinks = document.getElementById('navLinks');
+menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => navLinks.classList.remove('open')));
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const target = document.getElementById(button.dataset.copy);
+    const text = target.innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = button.textContent;
+      button.textContent = 'Copied!';
+      setTimeout(() => button.textContent = old, 1500);
+    } catch (error) {
+      button.textContent = 'Select code to copy';
+    }
+  });
+});
+</script>
+</body>
+</html>
